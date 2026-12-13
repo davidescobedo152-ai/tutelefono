@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Todo Junto - Celulares 👻</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}
+body{background:#0f0f12;color:white;padding:18px}
+.top{max-width:540px;margin:auto}
+h2{font-size:20px;line-height:1.4;text-align:center}
+.menu{display:flex;gap:10px;margin:14px 0}
+.menu button{flex:1;padding:14px;border:none;border-radius:16px;font-weight:bold;font-size:15px;cursor:pointer;color:white}
+.menu button.activo{background:#2a5bff}
+.menu button.noactivo{background:#222;border:1px solid #444}
+.pagina{display:none}
+.pagina.activa{display:block}
+.selector{background:#1a1a1e;border-radius:20px;padding:14px;margin:12px 0}
+select{width:100%;padding:12px;border-radius:12px;background:#222;color:white;border:1px solid #444;font-size:16px;margin-top:8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chips button{padding:7px 11px;border-radius:20px;border:1px solid #444;background:#222;color:white;cursor:pointer;font-size:12px;float:none}
+.chips button.activo{background:#2a5bff;border-color:#2a5bff;font-weight:bold}
+#infoCel{font-size:13px;color:#aaa;margin-top:10px;line-height:1.5}
+.stage{background:#1a1a1e;border-radius:20px;padding:20px;margin:12px 0;text-align:center;position:relative;overflow:hidden}
+.phones{display:flex;justify-content:center;gap:16px}
+.phones.shaking{animation:shake .1s infinite}
+@keyframes shake{0%{transform:translate(0,0)}25%{transform:translate(3px,-3px) rotate(1deg)}50%{transform:translate(-3px,3px) rotate(-1deg)}75%{transform:translate(3px,3px)}100%{transform:translate(0,0)}}
+.phone{width:140px;height:290px;border-radius:28px;border:5px solid #222;position:relative;overflow:hidden;background:#000;transition:.2s}
+.phone.back{transition:.3s}
+.phone.golpe{animation:golpe .3s}
+@keyframes golpe{0%{transform:translateX(0)}25%{transform:translateX(-10px) rotate(-3deg)}50%{transform:translateX(10px) rotate(3deg)}100%{transform:translateX(0)}}
+.phone.caida{animation:caida .8s}
+@keyframes caida{0%{transform:translateY(-40px) rotate(0)}50%{transform:translateY(20px) rotate(180deg)}100%{transform:translateY(0) rotate(360deg)}}
+.screen{position:absolute;inset:0;background:linear-gradient(180deg,#0a0a2a,#111);display:flex;flex-direction:column;align-items:center;padding-top:38px}
+.hora{font-size:28px;font-weight:200}.fecha{font-size:11px;opacity:.7}
+.bateria{position:absolute;bottom:12px;font-size:11px;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:20px}
+.cracks{position:absolute;inset:0;pointer-events:none;opacity:0}.cracks svg{width:100%;height:100%}
+.lineas{position:absolute;inset:0;pointer-events:none;opacity:0;background:repeating-linear-gradient(90deg,transparent 0 10px,rgba(0,255,0,.7) 11px,rgba(160,0,255,.7) 13px,transparent 14px 20px);mix-blend-mode:screen}
+.heat{position:absolute;inset:0;background:radial-gradient(circle,rgba(255,0,0,0),rgba(255,80,0,.35));opacity:0;pointer-events:none}
+.agua{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(180deg,rgba(0,150,255,.4),rgba(0,50,150,.5));display:flex;align-items:center;justify-content:center;font-size:50px}
+.muerta{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;display:flex;align-items:center;justify-content:center;font-size:40px}
+/* DISEÑOS */
+.lens{border-radius:50%;background:radial-gradient(circle at 35% 35%,#444,#111 60%,#000);border:2px solid #777}
+.lens::after{content:"";display:block;width:40%;height:40%;background:#0a1a2a;border-radius:50%;margin:30% auto}
+.flash{border-radius:50%;background:#ffe9a8}
+.moto-back{background:linear-gradient(180deg,#b8c8c0,#a0b2aa) !important}
+.moto-modulo{position:absolute;top:8px;left:10px;width:68px;height:76px;background:#c0d0c8;border-radius:16px;padding:7px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.moto-modulo .lens{width:26px;height:26px}
+.moto-logo{position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);width:34px;height:34px;background:rgba(255,255,255,.35);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;color:#8aa09a}
+.samsung-pill{position:absolute;top:10px;left:12px;width:42px;height:105px;background:#111;border-radius:22px;padding:7px 0;display:flex;flex-direction:column;align-items:center;gap:7px}
+.samsung-pill .lens{width:26px;height:26px}
+.samsung-old{position:absolute;top:14px;left:14px;display:flex;flex-direction:column;gap:8px}
+.samsung-old .lens{width:28px;height:28px}
+.huawei-back{background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.9),transparent 40%),linear-gradient(160deg,#f5f7fa,#d8e2ec) !important}
+.huawei-oval{position:absolute;top:8px;left:16px;width:52px;height:105px;background:#e8ecf0;border-radius:30px;display:flex;flex-direction:column;align-items:center;padding:7px 0;gap:6px}
+.huawei-oval .mini{width:16px;height:16px;border-radius:50%;background:#111}
+.huawei-big{width:42px;height:42px;border-radius:50%;background:#000;border:3px solid #e8e8e8}
+.nubia-back{background:linear-gradient(90deg,#e8e8e8 0 55%,#111 55% 100%) !important}
+.nubia-black{position:absolute;top:0;right:0;width:58%;height:100%;background:#111;clip-path:polygon(25% 0,100% 0,100% 100%,0 100%)}
+.nubia-ojo{position:absolute;top:22px;right:8px;width:52px;height:38px;background:#000;clip-path:polygon(50% 0,100% 100%,0 100%);display:flex;align-items:flex-end;justify-content:center}
+.nubia-ojo-inner{width:28px;height:20px;background:#ff8800;clip-path:polygon(50% 0,100% 100%,0 100%);margin-bottom:4px}
+.nubia-octa{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:6px}
+.octa{width:34px;height:34px;background:#111;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);display:flex;align-items:center;justify-content:center}
+.octa .lens{width:22px;height:22px}
+.xiaomi-modulo{width:60px;height:80px;border-radius:16px;background:#111;padding:7px;display:flex;flex-direction:column;gap:5px;position:absolute;top:10px;left:10px}
+.xiaomi-modulo .lens{width:32px;height:32px}
+.marca{font-size:11px;letter-spacing:2px;opacity:.7;text-align:center;font-weight:600}
+.marca.samsung{position:absolute;bottom:22px;left:0;right:0}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px;text-align:center}
+.stats4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-top:14px;text-align:center}
+.stat{background:#222;border-radius:14px;padding:10px 4px}.stat small{color:#aaa;font-size:11px}.stat b{display:block;margin-top:4px;font-size:15px}
+.bar{height:7px;background:#333;border-radius:10px;overflow:hidden;margin-top:6px}.bar div{height:100%;transition:.3s}
+.ctrl{margin:18px 0;text-align:left}.ctrl label{display:flex;justify-content:space-between;font-size:16px;margin-bottom:6px}
+input[type=range]{width:100%;accent-color:#8ab4ff}
+.info{background:#1a1a1e;border-radius:14px;padding:14px;font-size:14px;line-height:1.5;margin-top:10px}
+.log{background:#111;border-radius:14px;padding:12px;margin-top:12px;font-size:13px;line-height:1.6;max-height:110px;overflow-y:auto;text-align:left}
+.acciones{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+.acciones button{border:none;border-radius:16px;padding:13px 6px;font-size:13px;font-weight:bold;cursor:pointer;color:white}
+.acciones button:active{transform:scale(.92)}
+button{cursor:pointer}
+#explosion{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;flex-direction:column;z-index:999;text-align:center;padding:20px}
+#explosion.show{display:flex}
+#btnX{position:absolute;top:20px;right:20px;width:48px;height:48px;border-radius:50%;background:white;color:black;border:none;font-size:24px;font-weight:bold}
+#btnRevivir{background:#ff3b30;border:none;padding:15px 30px;border-radius:30px;font-size:18px;font-weight:bold;margin-top:20px;color:white}
+</style>
+</head>
+<body>
+<div class="top">
+<h2>📱 Simulador Completo 👻</h2>
+<!-- MENU -->
+<div class="menu">
+<button id="btnCalor" class="activo" onclick="mostrar('calor')">🔥 Calor / Explosión</button>
+<button id="btnTortura" class="noactivo" onclick="mostrar('tortura')">🔨 Tortura</button>
+</div>
+
+<!-- SELECTOR COMPARTIDO -->
+<div class="selector">
+<label>📱 Elige tu teléfono:</label>
+<select id="selectCel" onchange="cambiarCel(this.value)">
+<option value="mi11">Xiaomi Mi 11 - Snapdragon 888</option>
+<option value="g56" selected>Motorola G56 - TUYO ✅</option>
+<option value="nubia">Nubia Neo 3 - Unisoc T8300</option>
+<option value="nova">Huawei Nova 12s - Snapdragon 778G</option>
+<option value="a15">Samsung A15 - Helio G99</option>
+<option value="a17">Samsung A17 - Exynos 1330</option>
+<option value="a37">Samsung A37 - Exynos 1480</option>
+</select>
+<div class="chips" id="chips"></div>
+<div id="infoCel"></div>
+</div>
+
+<!-- ========== PAGINA 1: CALOR ========== -->
+<div id="pagina-calor" class="pagina activa">
+<div class="stage">
+<div class="phones" id="phonesCalor">
+  <div class="phone"><div class="screen"><div class="hora">11:00</div><div class="fecha">Mié 13 Dic</div><div class="bateria" id="battCalor">🔋 100%</div></div><div class="lineas" id="lineasCalor"></div><div class="cracks" id="cracksCalor"><svg viewBox="0 0 140 290"><path d="M70 0 L60 80 L90 120 L40 180 L70 290" stroke="white" stroke-width="1.5" fill="none"/></svg></div><div class="heat" id="heatCalor"></div></div>
+  <div class="phone back" id="backCalor"><div id="camCalor"></div><div class="marca" id="marcaCalor"></div><div class="heat" id="heatCalorBack"></div></div>
+</div>
+<div class="stats"><div class="stat"><small>Tiempo</small><b id="statTiempo">0 años</b></div><div class="stat"><small>Temp</small><b id="statTemp">30°C</b></div><div class="stat"><small>Estado</small><b id="statEstado">Como nuevo</b></div></div>
+<div class="ctrl"><label><span>Tiempo de uso (6 en 6 meses)</span><span id="labelTiempo">0 a</span></label><input type="range" id="tiempo" min="0" max="10" value="0"></div>
+<div class="ctrl"><label><span>Calentamiento 🔥</span><span id="labelTemp">30°C</span></label><input type="range" id="temp" min="25" max="80" value="30"></div>
+<button onclick="reiniciarCalor()" style="background:#222;border:1px solid #444;color:white;padding:10px 18px;border-radius:20px;float:right">↻ Reiniciar</button>
+</div>
+<div class="info">🔋 Salud: <b id="saludTxt">100%</b> - <span id="celNombreCalor"></span><div class="bar"><div id="saludBar" style="width:100%;background:#4caf50"></div></div><p id="alertaCalor" style="margin-top:10px;font-weight:bold">✅ Todo bien.</p></div>
+</div>
+
+<!-- ========== PAGINA 2: TORTURA ========== -->
+<div id="pagina-tortura" class="pagina">
+<div class="stage">
+<div class="phones">
+  <div class="phone" id="frontTortura"><div class="screen"><div class="hora">11:00</div><div class="fecha">Mié 13 Dic</div><div class="bateria" id="battTortura">🔋 50%</div></div><div class="lineas" id="lineasTortura"></div><div class="cracks" id="cracksTortura"><svg viewBox="0 0 140 290"><path d="M70 0 L60 80 L90 120 L40 180 L70 290" stroke="white" stroke-width="1.5" fill="none"/></svg></div><div class="agua" id="aguaTortura">💧💧</div><div class="muerta" id="muertaTortura">💀</div></div>
+  <div class="phone back" id="backTortura"><div id="camTortura"></div><div class="marca" id="marcaTortura"></div><div class="agua" id="aguaBackTortura">💧</div></div>
+</div>
+<div class="stats4"><div class="stat"><small>❤️ Vida</small><b id="vidaTxt">100%</b><div class="bar"><div id="vidaBar" style="width:100%;background:#4caf50"></div></div></div><div class="stat"><small>🔋 Batería</small><b id="batStat">50%</b></div><div class="stat"><small>📱 Pantalla</small><b id="pantallaTxt">Perfecta</b></div><div class="stat"><small>🌡️ Temp</small><b id="tempTorturaTxt">30°C</b></div></div>
+<div class="stats"><div class="stat"><small>💧 Agua</small><b id="aguaTxt">Seco</b></div><div class="stat"><small>🔌 Cargas</small><b id="cargasTxt">0</b></div><div class="stat"><small>💥 Golpes</small><b id="golpesTxt">0</b></div></div>
+<div class="log" id="log">📱 Tu celular está nuevo. Prueba golpearlo...</div>
+<div class="acciones">
+<button style="background:#ff5722" onclick="accion('golpe')">🔨<br>Golpear</button>
+<button style="background:#e91e63" onclick="accion('tirar')">📱⬇️<br>Tirar</button>
+<button style="background:#2196f3" onclick="accion('mojar')">💧<br>Mojar</button>
+<button style="background:#4caf50" onclick="accion('cargar')">🔌<br>Cargar</button>
+<button style="background:#00bcd4" onclick="accion('congelar')">🧊<br>Congelar</button>
+<button style="background:#ff9800" onclick="accion('calentar')">🔥<br>Calentar</button>
+<button style="background:#9c27b0" onclick="accion('reparar')">🛠️<br>Reparar</button>
+<button style="background:#ff9800" onclick="accion('jugar')">🎮<br>Jugar 1h</button>
+<button style="background:#444" onclick="reiniciarTortura()">↻<br>Nuevo cel</button>
+</div>
+</div>
+</div>
+</div>
+
+<div id="explosion">
+<button id="btnX" onclick="cerrarExplosion()">✕</button>
+<div style="font-size:80px">💥🔥💥</div>
+<h1 id="tituloExplosion">¡EXPLOTÓ! 💀</h1>
+<p id="textoExplosion" style="margin-top:10px;color:#ccc"></p>
+<p style="margin-top:10px;color:#888;font-size:13px">Toca la X para regresar ⬆️</p>
+<button id="btnRevivir" onclick="revivir()">↻ Comprar otro 😅</button>
+</div>
+
+<script>
+const CELULARES={
+  mi11:{nombre:"Xiaomi Mi 11",marca:"XIAOMI",color:"linear-gradient(160deg,#9db0bd,#5a6a78)",proc:"Snapdragon 888",max:70,aviso:68,fragil:1,res:0.6,imper:false,desc:"🔥 El horno. Explota a 70°C."},
+  g56:{nombre:"Motorola G56",marca:"",color:"",proc:"Dimensity 7060",max:75,aviso:72,fragil:0.6,res:1.1,imper:true,desc:"✅ TU CEL. Verde grisáceo, 5200mAh. Aguanta 75°C, IP68."},
+  nubia:{nombre:"Nubia Neo 3",marca:"",color:"",proc:"Unisoc T8300",max:72,aviso:69,fragil:0.8,res:0.9,imper:false,desc:"🎮 Gamer plateado/negro con ojo amarillo. Explota a 72°C."},
+  nova:{nombre:"Huawei Nova 12s",marca:"",color:"",proc:"Snapdragon 778G",max:73,aviso:70,fragil:0.7,res:0.8,imper:false,desc:"📷 Blanco marmoleado, Snapdragon 778G. Explota a 73°C."},
+  a15:{nombre:"Samsung A15",marca:"SAMSUNG",color:"linear-gradient(160deg,#222,#111)",proc:"Helio G99",max:71,aviso:68,fragil:0.9,res:0.9,imper:false,desc:"Negro, 3 cámaras sueltas. Explota a 71°C."},
+  a17:{nombre:"Samsung A17",marca:"SAMSUNG",color:"linear-gradient(160deg,#2a4a6a,#101a2a)",proc:"Exynos 1330",max:74,aviso:71,fragil:0.7,res:1.0,imper:true,desc:"Azul oscuro, módulo pastilla. Explota a 74°C."},
+  a37:{nombre:"Samsung A37",marca:"SAMSUNG",color:"linear-gradient(160deg,#f5f5f5,#d8d8d8)",proc:"Exynos 1480",max:76,aviso:73,fragil:0.5,res:1.2,imper:true,desc:"🤍 Blanco, Exynos 1480, módulo pastilla. Explota a 76°C."}
+};
+let cel="g56";
+function mostrar(p){
+  document.getElementById('pagina-calor').classList.toggle('activa',p=='calor');
+  document.getElementById('pagina-tortura').classList.toggle('activa',p=='tortura');
+  document.getElementById('btnCalor').className=p=='calor'?'activo':'noactivo';
+  document.getElementById('btnTortura').className=p=='tortura'?'activo':'noactivo';
+}
+function crearChips(){let d=document.getElementById('chips');d.innerHTML="";for(let k in CELULARES){let b=document.createElement('button');b.innerText=CELULARES[k].nombre;if(k==cel)b.className="activo";b.onclick=()=>{document.getElementById('selectCel').value=k;cambiarCel(k)};d.appendChild(b)}}
+function htmlCam(tipo){
+  if(tipo=='g56') return '<div class="moto-modulo"><div class="lens"></div><div class="lens"></div><div class="lens"></div><div class="lens"></div></div><div class="moto-logo">M</div>';
+  if(tipo=='nubia') return '<div class="nubia-black"></div><div class="nubia-octa"><div class="octa"><div class="lens"></div></div><div class="octa"><div class="lens"></div></div></div><div class="nubia-ojo"><div class="nubia-ojo-inner"></div></div>';
+  if(tipo=='nova') return '<div class="huawei-oval"><div class="mini"></div><div class="huawei-big"></div><div class="mini"></div></div>';
+  if(tipo=='mi11') return '<div class="xiaomi-modulo"><div class="lens"></div><div class="lens"></div></div>';
+  if(tipo=='a15') return '<div class="samsung-old"><div class="lens"></div><div class="lens"></div><div class="lens"></div></div>';
+  return '<div class="samsung-pill"><div class="lens"></div><div class="lens"></div><div class="lens"></div></div>';
+}
+function aplicarDiseño(backEl,camEl,marcaEl,tipo){
+  let c=CELULARES[cel];
+  backEl.classList.remove('moto-back','huawei-back','nubia-back');
+  backEl.style.background=c.color;
+  if(cel=='g56') backEl.classList.add('moto-back');
+  if(cel=='nova') backEl.classList.add('huawei-back');
+  if(cel=='nubia') backEl.classList.add('nubia-back');
+  camEl.innerHTML=htmlCam(cel);
+  marcaEl.innerText=c.marca; marcaEl.style.display=c.marca?"block":"none"; marcaEl.className="marca samsung";
+}
+function cambiarCel(k){ cel=k; let c=CELULARES[k]; document.getElementById('infoCel').innerText=c.desc; document.getElementById('celNombreCalor').innerText=c.nombre+" - "+c.proc; aplicarDiseño(document.getElementById('backCalor'),document.getElementById('camCalor'),document.getElementById('marcaCalor')); aplicarDiseño(document.getElementById('backTortura'),document.getElementById('camTortura'),document.getElementById('marcaTortura')); document.getElementById('temp').max=c.max; crearChips(); reiniciarCalor(); reiniciarTortura(); }
+/* ===== CALOR ===== */
+let tiempo=document.getElementById('tiempo'), temp=document.getElementById('temp'), yaExplotó=false;
+function actualizarCalor(){
+  if(yaExplotó) return; let c=CELULARES[cel]; let meses=tiempo.value*6; let t=parseInt(temp.value);
+  document.getElementById('labelTiempo').innerText= meses==0?"0 años": meses<12?meses+" meses":(meses/12).toFixed(1)+" años";
+  document.getElementById('statTiempo').innerText=document.getElementById('labelTiempo').innerText;
+  document.getElementById('labelTemp').innerText=t+"°C"; document.getElementById('statTemp').innerText=t+"°C";
+  let salud=Math.max(50,Math.round(100-(meses*0.7*c.fragil)-Math.max(0,t-40)*0.35));
+  document.getElementById('saludTxt').innerText=salud+"%"; document.getElementById('saludBar').style.width=salud+"%";
+  document.getElementById('battCalor').innerText="🔋 "+Math.max(20,100-meses*2)+"%";
+  document.getElementById('cracksCalor').style.opacity= meses>=24?Math.min(1,(meses-18)/36*c.fragil):0;
+  document.getElementById('lineasCalor').style.opacity= t>=45?Math.min(.9,(t-42)/20):0;
+  document.getElementById('heatCalor').style.opacity= t>=45?(t-40)/50:0; document.getElementById('heatCalorBack').style.opacity= t>=45?(t-40)/50:0;
+  let estado=document.getElementById('statEstado'), alerta=document.getElementById('alertaCalor');
+  if(t>=c.aviso){ document.getElementById('phonesCalor').classList.add('shaking'); estado.innerText="¡A PUNTO DE EXPLOTAR!"; estado.style.color="#ff0000"; alerta.innerText="🚨 "+t+"°C ¡BAJALE!"; }
+  else if(t>=50){ document.getElementById('phonesCalor').classList.remove('shaking'); estado.innerText="Sobrecalentado"; estado.style.color="#ff9800"; alerta.innerText="⚠️ Sobrecalentado - "+c.proc; }
+  else { document.getElementById('phonesCalor').classList.remove('shaking'); estado.innerText="Como nuevo"; estado.style.color="#4caf50"; alerta.innerText="✅ Todo bien, "+c.nombre+" frío."; }
+  if(t>=c.max) explotar(c.proc+" a "+c.max+"°C");
+}
+function reiniciarCalor(){ tiempo.value=0; temp.value=30; yaExplotó=false; document.getElementById('phonesCalor').classList.remove('shaking'); actualizarCalor(); }
+tiempo.addEventListener('input',actualizarCalor); temp.addEventListener('input',actualizarCalor);
+/* ===== TORTURA ===== */
+let vida=100, bateriaT=50, tempT=30, golpes=0, cargas=0, mojado=0, pantalla=100, muerto=false;
+function logT(msg){ let l=document.getElementById('log'); l.innerHTML=msg+"<br>"+l.innerHTML; }
+function actualizarTortura(){
+  document.getElementById('vidaTxt').innerText=Math.max(0,Math.round(vida))+"%"; document.getElementById('vidaBar').style.width=Math.max(0,vida)+"%";
+  document.getElementById('batStat').innerText=Math.max(0,Math.round(bateriaT))+"%"; document.getElementById('battTortura').innerText="🔋 "+Math.max(0,Math.round(bateriaT))+"%";
+  document.getElementById('tempTorturaTxt').innerText=Math.round(tempT)+"°C";
+  document.getElementById('golpesTxt').innerText=golpes; document.getElementById('cargasTxt').innerText=cargas;
+  document.getElementById('aguaTxt').innerText= mojado>0?"Mojado "+mojado+"%":"Seco";
+  document.getElementById('pantallaTxt').innerText= pantalla>85?"Perfecta":pantalla>60?"Rayada":pantalla>30?"Quebrada":"Muerta";
+  document.getElementById('cracksTortura').style.opacity= pantalla<85?(100-pantalla)/100:0;
+  document.getElementById('lineasTortura').style.opacity= (mojado>40||tempT>55)?0.7:0;
+  document.getElementById('aguaTortura').style.opacity= mojado>0?mojado/100:0; document.getElementById('aguaBackTortura').style.opacity= mojado>0?mojado/100:0;
+  document.getElementById('muertaTortura').style.opacity= vida<=0||pantalla<=0?1:0;
+  if(vida<=0||pantalla<=0||tempT>=80) morir();
+}
+function animar(cl){ let p=document.getElementById('frontTortura'); p.classList.remove('golpe','caida'); void p.offsetWidth; p.classList.add(cl); }
+function accion(tipo){
+  if(muerto && tipo!='reparar'){ logT("💀 Está muerto, repáralo"); return; }
+  let c=CELULARES[cel];
+  if(tipo=='golpe'){ golpes++; let d=(12+Math.random()*8)/c.res; vida-=d; pantalla-=d*1.2; animar('golpe'); logT("🔨 GOLPE! -"+Math.round(d)+" vida"); if(navigator.vibrate) navigator.vibrate(80); }
+  else if(tipo=='tirar'){ golpes+=2; let d=(22+Math.random()*10)/c.res; vida-=d; pantalla-=d*1.4; animar('caida'); logT("📱⬇️ ¡SE CAYÓ! -"+Math.round(d)+" vida"); }
+  else if(tipo=='mojar'){ mojado=Math.min(100,mojado+35); if(c.imper){ vida-=3; logT("💧 Mojado pero IP68, aguanta. -3 vida"); } else { vida-=12; pantalla-=10; logT("💧 ¡SE MOJÓ! No es resistente. -12 vida"); } animar('golpe'); setTimeout(()=>{ mojado=Math.max(0,mojado-20); actualizarTortura(); },3000); }
+  else if(tipo=='cargar'){ if(bateriaT>=95){ logT("⚠️ Ya está lleno, se calienta..."); tempT+=4; vida-=1; } else { cargas++; bateriaT=Math.min(100,bateriaT+35); tempT+=3; logT("🔌 Cargando +35%"); } }
+  else if(tipo=='congelar'){ tempT=Math.max(-10,tempT-18); bateriaT-=5; logT("🧊 Congelado "+Math.round(tempT)+"°C"); }
+  else if(tipo=='calentar'){ tempT+=12; vida-=3; bateriaT-=4; logT("🔥 Calentando "+Math.round(tempT)+"°C, a 80 explota"); }
+  else if(tipo=='jugar'){ bateriaT-=18; tempT+=10; vida-=2; logT("🎮 Jugaste 1h -18% batería +10°C"); }
+  else if(tipo=='reparar'){ vida=Math.min(100,vida+30); pantalla=Math.min(100,pantalla+35); mojado=0; tempT=30; logT("🛠️ Reparado +30 vida, costó $800 😅"); }
+  actualizarTortura();
+}
+function reiniciarTortura(){ vida=100; bateriaT=50; tempT=30; golpes=0; cargas=0; mojado=0; pantalla=100; muerto=false; document.getElementById('log').innerHTML="📱 "+CELULARES[cel].nombre+" nuevo."; actualizarTortura(); }
+function morir(){ if(muerto) return; muerto=true; explotar("Vida 0% - Golpes: "+golpes); }
+function explotar(texto){ yaExplotó=true; let c=CELULARES[cel]; document.getElementById('tituloExplosion').innerText="¡MURIÓ EL "+c.nombre.toUpperCase()+"! 💀"; document.getElementById('textoExplosion').innerText=texto+"<br>RIP "+c.nombre+" 👻"; document.getElementById('explosion').classList.add('show'); if(navigator.vibrate) navigator.vibrate([200,100,200]); }
+function cerrarExplosion(){ document.getElementById('explosion').classList.remove('show'); yaExplotó=false; muerto=false; vida=5; pantalla=10; temp.value=CELULARES[cel].max-10; tempT=30; actualizarCalor(); actualizarTortura(); }
+function revivir(){ document.getElementById('explosion').classList.remove('show'); reiniciarCalor(); reiniciarTortura(); }
+cambiarCel("g56");
+</script>
+</body>
+</html>
